@@ -1,0 +1,9 @@
+{
+  "block.planarium_backport.planarium": "Planarium",
+  "item.planarium_backport.glyph_pantomime": "Glyph of Pantomime",
+  "planarium_backport.glyph_name.glyph_pantomime": "Pantomime",
+  "planarium_backport.glyph_desc.glyph_pantomime": "Applies spells to a nearby block in your line of sight. Dampen reduces the distance, Amplify increases it, and Sensitive highlights the selected block.",
+  "planarium_backport.planarium.set_name": "Name the Planarium before entering it.",
+  "planarium_backport.jar_spawn_out_of_bounds": "The Planarium spawn must remain inside its boundary.",
+  "planarium_backport.set_jar_spawn": "Planarium spawn point set."
+}

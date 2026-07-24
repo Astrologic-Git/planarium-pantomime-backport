@@ -1,0 +1,16 @@
+{
+  "type": "ars_nouveau:glyph",
+  "count": 1,
+  "exp": 27,
+  "inputItems": [
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } },
+    { "item": { "tag": "forge:glass" } }
+  ],
+  "output": "planarium_backport:glyph_pantomime"
+}

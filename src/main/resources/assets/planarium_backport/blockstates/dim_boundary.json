@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "planarium_backport:block/dim_boundary"
+    }
+  }
+}

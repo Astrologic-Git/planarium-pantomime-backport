@@ -1,0 +1,16 @@
+Planarium Backport
+Copyright 2026 Astrologic
+
+This is an unofficial addon and is not published by the Ars Nouveau team.
+
+Portions of the code are adapted from Ars Nouveau, copyright its contributors,
+and are distributed under the GNU Lesser General Public License version 3 or
+later.
+
+Planarium textures, models, and geometry are included with permission from the
+Ars Nouveau developers. The Pantomime glyph icon is an original addon asset.
+All other Ars Nouveau assets are excluded.
+
+This distribution embeds Infiniverse by Joseph Bettendorff a.k.a. "Commoble",
+licensed under the MIT License. Its license text is included at
+META-INF/licenses/infiniverse-MIT.txt.

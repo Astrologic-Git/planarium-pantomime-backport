@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            { "function": "minecraft:copy_name", "source": "block_entity" }
+          ],
+          "name": "planarium_backport:planarium"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "planarium_backport:blocks/planarium"
+}

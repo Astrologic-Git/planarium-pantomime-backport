@@ -1,0 +1,110 @@
+buildscript {
+    repositories {
+        maven { url 'https://maven.minecraftforge.net' }
+        mavenCentral()
+        maven { url 'https://repo.spongepowered.org/repository/maven-public/' }
+    }
+    dependencies {
+        classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '[6.0,6.2)'
+        classpath group: 'org.spongepowered', name: 'mixingradle', version: '0.7.+'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'org.spongepowered.mixin'
+apply plugin: 'eclipse'
+apply plugin: 'maven-publish'
+
+version = '1.1.4'
+group = 'com.astrologic.planariumbackport'
+base.archivesName = 'planarium-backport-forge-1.20.1'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+java.withSourcesJar()
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                planarium_backport {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run-server')
+            property 'forge.logging.console.level', 'info'
+            mods {
+                planarium_backport {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    maven { url = uri('local_maven') }
+    maven { url 'https://maven.blamejared.com' }
+    maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    mavenCentral()
+}
+
+jarJar.enable()
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
+    implementation fg.deobf(files('libs/ars_nouveau-1.20.1-4.12.7-all.jar'))
+    implementation fg.deobf('software.bernie.geckolib:geckolib-forge-1.20.1:4.4.4')
+    implementation fg.deobf('commoble.infiniverse:infiniverse-forge:1.0.0.5')
+    jarJar(group: 'commoble.infiniverse', name: 'infiniverse-forge', version: '[1.0.0.5,1.0.0.6)') {
+        jarJar.pin(it, '1.0.0.5')
+    }
+    compileOnly files(providers.environmentVariable('IMMERSIVE_PORTALS_JAR')
+            .orElse("${rootDir}/libs/immersive-portals-3.0.8-all.jar")
+            .get())
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'planarium_backport.refmap.json'
+    config 'planarium_backport.mixins.json'
+}
+
+jar {
+    from('license.txt') {
+        rename { 'LICENSE-LGPL-3.0.txt' }
+    }
+    from('NOTICE')
+    manifest {
+        attributes([
+                'Specification-Title': 'Planarium Backport',
+                'Specification-Vendor': 'Astrologic',
+                'Specification-Version': '1',
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.version,
+                'Implementation-Vendor': 'Astrologic',
+                'MixinConfigs': 'planarium_backport.mixins.json'
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
+
+tasks.named('sourcesJar') {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from('license.txt') {
+        rename { 'LICENSE-LGPL-3.0.txt' }
+    }
+    from('NOTICE')
+}
+
+tasks.named('jarJar') {
+    from('license.txt') {
+        rename { 'LICENSE-LGPL-3.0.txt' }
+    }
+    from('NOTICE')
+}

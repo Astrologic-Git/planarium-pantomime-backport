@@ -1,0 +1,14 @@
+{
+  "type": "ars_nouveau:enchanting_apparatus",
+  "keepNbtOfReagent": false,
+  "pedestalItems": [
+    { "item": "ars_nouveau:stable_warp_scroll" },
+    { "item": "ars_nouveau:conjuration_essence" },
+    { "item": "minecraft:diamond" }
+  ],
+  "reagent": [
+    { "item": "ars_nouveau:mob_jar" }
+  ],
+  "output": { "count": 1, "item": "planarium_backport:planarium" },
+  "sourceCost": 0
+}

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.astrologic.planariumbackport.common.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "planarium_backport.refmap.json",
+  "mixins": [
+    "PlanariumInteractionMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

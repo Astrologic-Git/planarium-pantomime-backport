@@ -1,0 +1,97 @@
+package com.astrologic.planariumbackport.common.block;
+
+import com.astrologic.planariumbackport.PlanariumBackport;
+import com.hollingsworth.arsnouveau.common.block.ModBlock;
+import com.astrologic.planariumbackport.PlanariumBackport;
+import com.hollingsworth.arsnouveau.api.item.IWandable;
+import com.hollingsworth.arsnouveau.common.util.WorldUtil;
+import com.astrologic.planariumbackport.common.world.dimension.PlanariumChunkGenerator;
+import com.astrologic.planariumbackport.common.world.saved_data.JarDimData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraftforge.common.util.FakePlayer;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+
+public class DimBoundary extends ModBlock implements IWandable {
+
+    public DimBoundary() {
+        super(BlockBehaviour.Properties.of().strength(0.2f, 3600000.0F)
+                .noLootTable()
+                .sound(SoundType.GLASS)
+                .noOcclusion()
+                .isValidSpawn((state, level, pos, entityType) -> false)
+                .pushReaction(PushReaction.BLOCK));
+    }
+
+    public static void playerAttemptedBreak(Level level, Player player){
+        if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+            if (serverPlayer instanceof FakePlayer) {
+                return;
+            }
+            JarDimData jarDimData = JarDimData.from(serverLevel);
+            var enteredFrom = jarDimData.getEnteredFrom(player.getUUID());
+            if (enteredFrom == null) {
+                sendPlayerToSpawn(serverLevel, serverPlayer);
+                return;
+            }
+
+            GlobalPos globalPos = enteredFrom.pos();
+            ServerLevel returnLevel = serverLevel.getServer().getLevel(enteredFrom.pos().dimension());
+            if (returnLevel != null) {
+                BlockPos worldPos = globalPos.pos();
+                serverPlayer.teleportTo(returnLevel, worldPos.getX() + 0.5, worldPos.getY(), worldPos.getZ() + 0.5, enteredFrom.rot().y, enteredFrom.rot().x);
+            } else {
+                sendPlayerToSpawn(serverLevel, serverPlayer);
+            }
+
+        }
+    }
+
+    private static void sendPlayerToSpawn(ServerLevel serverLevel, ServerPlayer player) {
+        ServerLevel spawnlevel = serverLevel.getServer().getLevel(player.getRespawnDimension());
+        BlockPos respawnPos = player.getRespawnPosition();
+        if (spawnlevel == null || respawnPos == null) {
+            spawnlevel = serverLevel.getServer().overworld();
+            respawnPos = serverLevel.getSharedSpawnPos();
+        }
+        player.teleportTo(spawnlevel, respawnPos.getX(), respawnPos.getY(), respawnPos.getZ(), player.getYRot(), player.getXRot());
+    }
+
+    @Override
+    public void onFinishedConnectionFirst(@Nullable BlockPos storedPos, @Nullable Direction face, @Nullable LivingEntity storedEntity, Player playerEntity) {
+        Level level = playerEntity.level();
+        if (storedPos == null
+                || !(level instanceof ServerLevel serverLevel)
+                || !WorldUtil.isOfWorldType(level, PlanariumBackport.DIMENSION_TYPE_KEY)) {
+            return;
+        }
+        JarDimData dimData = JarDimData.from(serverLevel);
+        if (dimData == null) {
+            return;
+        }
+        BlockPos pos = storedPos;
+        if (!PlanariumChunkGenerator.innerBox.contains(pos.getX(), pos.getY(), pos.getZ())) {
+            playerEntity.sendSystemMessage(Component.translatable("planarium_backport.jar_spawn_out_of_bounds"));
+        } else {
+            dimData.setSpawnPos(storedPos);
+            playerEntity.sendSystemMessage(Component.translatable("planarium_backport.set_jar_spawn"));
+        }
+    }
+}

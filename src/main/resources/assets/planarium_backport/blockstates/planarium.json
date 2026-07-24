@@ -1,0 +1,6 @@
+{
+  "variants": {
+      "inverted=false": { "model": "planarium_backport:block/planarium_block" },
+    "inverted=true": { "model": "planarium_backport:block/planarium_dimension" }
+  }
+}
